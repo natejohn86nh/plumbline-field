@@ -1,13 +1,13 @@
 {
-  "name": "Plumbline Field",
-  "short_name": "Plumbline",
+  "name": "Origin Point",
+  "short_name": "Origin Point",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#141512",
   "theme_color": "#141512",
-  "description": "Measurement and documentation aid for bloodstains. Not an identification tool.",
+  "description": "Training notebook for bloodstain area of origin. Not courtroom evidence.",
   "icons": [
     { "src": "/icons/icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

@@ -1,11 +1,11 @@
-# Plumbline Field
+# Origin Point
 
-**Version 0.10.0-field.** This repository is the app and the notes that go with it.
+**Version 0.10.0-field.** Origin Point is a training and education notebook for learning how bloodstain measurements become an estimated area of origin. It is not courtroom evidence, and it is not offered as an expert opinion.
 
 | | |
 | --- | --- |
-| What it is | A phone notebook for measuring and documenting bloodstains, and for estimating a region of origin |
-| What it is not | Not a weapon identifier, not a person identifier, and not a decision about why a pattern exists |
+| What it is | A training notebook for measuring and documenting bloodstains, and for estimating a region of origin |
+| What it is not | Not courtroom evidence, not a weapon identifier, not a person identifier, and not a decision about why a pattern exists |
 | Bundle id | `com.orbitalforge.plumblinefield` |
 | Sample report | [docs/plumbline-sample.pdf](docs/plumbline-sample.pdf) |
 | Room | [screenshots/origin-3d.png](screenshots/origin-3d.png) |
@@ -14,13 +14,26 @@
 | Custody | [screenshots/custody.png](screenshots/custody.png) |
 | Review packet | [docs/review-brief.md](docs/review-brief.md) |
 
-Run it from this folder with `npm install`, then `npm run dev`. Create a passphrase on the first screen. Cases stay in that browser, encrypted. Open **training sandbox**, then **Origin**, to see the room. Training cannot be exported. A real case can download a PDF and a data package from **More → Export**.
+Run it from this folder with `npm install`, then `npm run dev`. Create a passphrase on the first screen. Cases stay in that browser, encrypted. Open **training sandbox**, then **Origin**, to see the room. Training cannot be exported. A real case can download a PDF and a data package from **More → Export**. The PDF repeats the same limit as the notebook: a record of measurements, not a finding for court.
+
+If the browser or the phone WebView cannot start WebGL, or the graphics context is lost, the same measurements are drawn as a flat plan and elevation, with a short notice. A tap on a wall, the floor, or the ceiling sets a stain position.
 
 The same-model check (More → Check) throws stains with this app’s own equations from the published 63.7 cm height. A tight drag miss there is a consistency check. It is not the Laan laboratory residual, and the open image sets have not been fitted.
 
-A phone notebook for documenting bloodstains and estimating a region of origin. It is a measurement aid. It does not identify a weapon, a person, or the cause of a pattern.
-
 This copy runs in the browser. It is not an Xcode project, and it cannot use ARKit, LiDAR, Face ID, or the Secure Enclave. Positions are tape measurements or a tap on the wall model. The passphrase encrypts the notebook in the browser. The export is hashed, not signed with an agency certificate.
+
+## What this notebook will not claim
+
+These are the same limits as **More → Limits**:
+
+- It does not identify a weapon, a suspect, a hand, or any trait of an attacker.
+- It does not decide why a pattern exists. A pattern label is stored only when the examiner picks one, with that name attached.
+- It does not produce a probability that an event happened. The shaded region is the central 95% of refits under the uncertainties that were entered.
+- Strings ignore gravity and drag and tend to place the source too high. A curved path appears only when a drop diameter was measured. Parallel strings do not converge, and the notebook says so instead of printing a number.
+- Positions are tape or a tap on the model. There is no ARKit and no LiDAR in this copy.
+- Training cases cannot be exported. An export is hashed, not signed with an agency certificate.
+
+Use it to practice the measurement, the string, and the difference gravity and drag make. Do not carry a picture from this notebook into a report of what happened.
 
 ## What an examiner does
 
@@ -85,4 +98,4 @@ The browser notebook is not the App Store binary. A signed iOS build needs Apple
 
 The installed app stores the encrypted notebook with the Filesystem plugin and the passphrase in the iOS Keychain or Android Keystore. The browser keeps the passphrase for the session and the ciphertext in local storage. Camera, share, and location use the phone plugins when the app is installed, and the browser equivalents here. Face ID does nothing in this preview.
 
-There is still no ARKit, no LiDAR, and no agency signature on the PDF. Positions are tape or a tap on the model. The app does not identify a weapon, a person, or the cause of a pattern.
+There is still no ARKit, no LiDAR, and no agency signature on the PDF. Positions are tape or a tap on the model. The app does not identify a weapon, a person, or the cause of a pattern, and it is not courtroom evidence.

@@ -96,6 +96,8 @@ export type BenchReport = {
 
 function miss(origin: Vec3, point: Vec3 | undefined): number | null {
   if (!point) return null;
+  const values = [origin.x, origin.y, origin.z, point.x, point.y, point.z];
+  if (values.some((value) => !Number.isFinite(value))) return null;
   return Math.hypot(point.x - origin.x, point.y - origin.y, point.z - origin.z) * 100;
 }
 
@@ -129,7 +131,7 @@ export function runSameModelCheck(): BenchReport {
     stringMissCm: miss(trueOrigin, stringFit?.point),
     gravityMissCm: miss(trueOrigin, gravityFit?.point),
     dragMissCm: miss(trueOrigin, dragFit?.point),
-    stringHeightCm: stringFit ? stringFit.point.z * 100 : null,
-    dragHeightCm: dragFit ? dragFit.point.z * 100 : null,
+    stringHeightCm: stringFit && Number.isFinite(stringFit.point.z) ? stringFit.point.z * 100 : null,
+    dragHeightCm: dragFit && Number.isFinite(dragFit.point.z) ? dragFit.point.z * 100 : null,
   };
 }

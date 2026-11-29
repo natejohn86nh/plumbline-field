@@ -130,23 +130,28 @@ export function regionOfOrigin(stains: Stain[], opts?: { samples?: number; seed?
     if (built.drag.length > 1) nominalDrag.push(built.drag);
   }
 
+  const parallel = nearlyParallel(nominalStrings);
+  const tooFew = ready.length < 2;
   const rand = mulberry32(opts?.seed ?? 11461);
   const cloud: Vec3[] = [];
-  for (let s = 0; s < samples; s++) {
-    const samplePaths: Path[] = [];
-    for (const stain of ready) {
-      const w = Math.max(0.2, stain.widthMm! + gauss(rand) * stain.uncertainty.widthMm);
-      let len = Math.max(w, stain.lengthMm! + gauss(rand) * stain.uncertainty.lengthMm);
-      if (len < w) len = w;
-      const gamma = stain.gammaDeg! + gauss(rand) * stain.uncertainty.gammaDeg;
-      const x = stain.x + gauss(rand) * stain.uncertainty.positionM;
-      const z = stain.z + gauss(rand) * stain.uncertainty.positionM;
-      const built = pathsFor(stain, w, len, gamma, x, z, stain.d0Mm, curved);
-      const path = curved && built.drag.length > 1 ? built.drag : built.stringLine;
-      if (path.length > 1) samplePaths.push(path);
+  // Parallel strings have no meeting point. A refit cloud would invent one.
+  if (!parallel && !tooFew) {
+    for (let s = 0; s < samples; s++) {
+      const samplePaths: Path[] = [];
+      for (const stain of ready) {
+        const w = Math.max(0.2, stain.widthMm! + gauss(rand) * stain.uncertainty.widthMm);
+        let len = Math.max(w, stain.lengthMm! + gauss(rand) * stain.uncertainty.lengthMm);
+        if (len < w) len = w;
+        const gamma = stain.gammaDeg! + gauss(rand) * stain.uncertainty.gammaDeg;
+        const x = stain.x + gauss(rand) * stain.uncertainty.positionM;
+        const z = stain.z + gauss(rand) * stain.uncertainty.positionM;
+        const built = pathsFor(stain, w, len, gamma, x, z, stain.d0Mm, curved);
+        const path = curved && built.drag.length > 1 ? built.drag : built.stringLine;
+        if (path.length > 1) samplePaths.push(path);
+      }
+      const fit = finiteFit(fitOrigin(samplePaths));
+      if (fit) cloud.push(fit.point);
     }
-    const fit = finiteFit(fitOrigin(samplePaths));
-    if (fit) cloud.push(fit.point);
   }
 
   const center = median(cloud);
@@ -160,8 +165,6 @@ export function regionOfOrigin(stains: Stain[], opts?: { samples?: number; seed?
     kept = ranked.slice(0, Math.max(1, Math.ceil(ranked.length * 0.95)));
   }
 
-  const parallel = nearlyParallel(nominalStrings);
-  const tooFew = ready.length < 2;
   const stringFit = tooFew || parallel ? null : finiteFit(fitOrigin(nominalStrings));
   const gravityFit = curved && !tooFew && !parallel ? finiteFit(fitOrigin(nominalGravity)) : null;
   const dragFit = curved && !tooFew && !parallel ? finiteFit(fitOrigin(nominalDrag)) : null;

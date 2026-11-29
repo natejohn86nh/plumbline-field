@@ -15,6 +15,13 @@ export function formatMeasure(value: number | null | undefined, digits = 1, unit
   return `${value.toFixed(digits)}${unit}`;
 }
 
+/** Centimetre readout for a fitted point. Never prints NaN. */
+export function fitReadout(fit: { point: Vec3 } | null | undefined): string {
+  const point = fit ? finiteVec(fit.point) : null;
+  if (!point) return "Not computed";
+  return `${formatMeasure(point.x * 100, 0)} cm across, ${formatMeasure(point.y * 100, 0)} cm out, ${formatMeasure(point.z * 100, 0)} cm high`;
+}
+
 /** Tape centimetres to metres. Two decimal places on the tape survive a save and a reload. */
 export function cmToMeters(cm: number): number {
   return Number((cm / 100).toFixed(4));

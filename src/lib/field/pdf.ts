@@ -2,6 +2,11 @@ import { project, type PlanStroke, type PlanView } from "./plan.ts";
 import { APP_VERSION, MODEL_VERSION, type CaseFile } from "./types.ts";
 import type { Vec3 } from "../bpa/physics.ts";
 
+function shown(value: number | null | undefined, digits = 1): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  return value.toFixed(digits);
+}
+
 export type PdfPhoto = { stainId: string; jpeg: Uint8Array; width: number; height: number };
 
 export type PdfReportInput = {
@@ -67,9 +72,10 @@ function originPage(input: PdfReportInput, footer: string): Page {
     ops.push("0.4 0.4 0.35 RG", "0.6 w");
     ops.push(`${left} ${bottom} m ${left + 150} ${bottom} l ${left + 150} ${bottom + 160} l ${left} ${bottom + 160} l s`);
     const draw = (pts: Vec3[], r: number, g: number, b: number) => {
-      if (pts.length < 2) return;
+      const usable = pts.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y) && Number.isFinite(point.z));
+      if (usable.length < 2) return;
       ops.push(`${r} ${g} ${b} RG`);
-      pts.forEach((point, i) => {
+      usable.forEach((point, i) => {
         const p = project(view, point);
         const x = left + 75 + p.x * 40;
         const yy = bottom + 16 + p.y * 40;
@@ -113,10 +119,11 @@ export function jpegSize(bytes: Uint8Array): { width: number; height: number } |
 type BuiltPage = { ops: string[]; photo: PdfPhoto | null };
 
 export function buildCasePdf(input: PdfReportInput): Uint8Array {
-  const footer = `Measurement and documentation aid.  ${APP_VERSION}  ${input.packageSha256}`;
+  const footer = `Origin Point. Measurement and documentation aid. Not courtroom evidence.  ${APP_VERSION}  ${input.packageSha256}`;
   const file = input.file;
   const examiner = file.people.find((person) => person.role === "examiner");
   const cover = [
+    "Measurement and documentation aid. Not courtroom evidence.",
     `Case ${file.caseNumber}`,
     `Agency ${file.agency}`,
     `Address ${file.address}`,
@@ -127,19 +134,19 @@ export function buildCasePdf(input: PdfReportInput): Uint8Array {
     `Generated ${new Date().toISOString()}`,
     "This report records measurements. It states no cause, no weapon, and no person.",
   ];
-  const pages: BuiltPage[] = [{ ops: textPage("Measurement and documentation aid.", cover.flatMap((line) => wrap(line)), footer), photo: null }];
+  const pages: BuiltPage[] = [{ ops: textPage("Origin Point", cover.flatMap((line) => wrap(line)), footer), photo: null }];
   for (const stain of file.stains) {
     const photo = input.photos?.find((item) => item.stainId === stain.id) ?? null;
     const body = [
       `Stain ${stain.id}`,
       `Photo SHA-256 ${stain.photoSha256 ?? "no photograph"}`,
       photo ? "Photograph thumbnail is on this page. The stored file is hashed and is not drawn on." : stain.photoSha256 ? "Photograph is stored. A thumbnail is included only for a JPEG." : "No photograph.",
-      stain.scale ? `Scale ${stain.scale.knownMm} mm over ${Math.hypot(stain.scale.x2 - stain.scale.x1, stain.scale.y2 - stain.scale.y1).toFixed(1)} px, confirmed by ${stain.scale.confirmedBy}` : "Scale not confirmed",
-      `Width ${stain.widthMm ?? "—"} mm   Length ${stain.lengthMm ?? "—"} mm`,
-      stain.widthMm && stain.lengthMm ? `W/L ${(stain.widthMm / stain.lengthMm).toFixed(3)}` : "W/L —",
-      `Alpha ${stain.alphaDeg ?? "—"} deg   Gamma ${stain.gammaDeg ?? "—"} deg`,
-      `Uncertainty width ${stain.uncertainty.widthMm} mm, length ${stain.uncertainty.lengthMm} mm, direction ${stain.uncertainty.gammaDeg} deg, position ${stain.uncertainty.positionM} m`,
-      `Placement ${stain.surface}  x ${stain.x} m  y ${stain.y} m  z ${stain.z} m`,
+      stain.scale ? `Scale ${shown(stain.scale.knownMm, 1)} mm over ${shown(Math.hypot(stain.scale.x2 - stain.scale.x1, stain.scale.y2 - stain.scale.y1), 1)} px, confirmed by ${stain.scale.confirmedBy}` : "Scale not confirmed",
+      `Width ${shown(stain.widthMm, 2)} mm   Length ${shown(stain.lengthMm, 2)} mm`,
+      stain.widthMm != null && stain.lengthMm != null && Number.isFinite(stain.widthMm) && Number.isFinite(stain.lengthMm) && stain.lengthMm !== 0 ? `W/L ${shown(stain.widthMm / stain.lengthMm, 3)}` : "W/L —",
+      `Alpha ${shown(stain.invalid ? null : stain.alphaDeg, 1)} deg   Gamma ${shown(stain.gammaDeg, 1)} deg`,
+      `Uncertainty width ${shown(stain.uncertainty.widthMm, 2)} mm, length ${shown(stain.uncertainty.lengthMm, 2)} mm, direction ${shown(stain.uncertainty.gammaDeg, 1)} deg, position ${shown(stain.uncertainty.positionM, 3)} m`,
+      `Placement ${stain.surface}  x ${shown(stain.x, 3)} m  y ${shown(stain.y, 3)} m  z ${shown(stain.z, 3)} m`,
       stain.label ? `Label ${stain.label} entered by ${stain.labeledBy}` : "No pattern label",
       stain.note ? `Note ${stain.note}` : "No note",
     ];
