@@ -1,0 +1,35 @@
+{
+  "name": "plumbline-field",
+  "private": true,
+  "version": "0.10.0",
+  "description": "Plumbline Field 0.10.0-field. Measurement and documentation aid for bloodstains. Not an identification tool.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.mobile.config.ts --host 127.0.0.1 --port 5173",
+    "build": "vite build --config vite.mobile.config.ts && node scripts/mobile-index.mjs",
+    "build:mobile": "vite build --config vite.mobile.config.ts && node scripts/mobile-index.mjs",
+    "test": "node --experimental-strip-types --test src/lib/field/field.test.ts"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^10.0.0",
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/camera": "^8.2.6",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/geolocation": "^8.2.4",
+    "@capacitor/ios": "^8.6.2",
+    "@capacitor/share": "^8.0.3",
+    "capacitor-secure-storage-plugin": "^0.14.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^5.7.0",
+    "vite": "^8.2.0"
+  }
+}
