@@ -55,7 +55,15 @@
 
 .field-stage {
   height: var(--spacing-canvas);
-  min-height: var(--spacing-canvas);
+  min-height: 16rem;
+  width: 100%;
+  max-width: 100%;
+}
+
+.field-stage canvas {
+  display: block;
+  touch-action: none;
+  transform: translateZ(0);
 }
 
 .field-stage svg {

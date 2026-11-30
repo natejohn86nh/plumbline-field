@@ -16,7 +16,7 @@ export async function unlockWithBiometric(): Promise<"ok" | "unavailable" | "fai
   try {
     if (!(await native())) return "unavailable";
     const { BiometricAuth } = await import("@aparajita/capacitor-biometric-auth");
-    await BiometricAuth.authenticate({ reason: "Unlock Plumbline Field", allowDeviceCredential: true });
+    await BiometricAuth.authenticate({ reason: "Unlock Origin Point", allowDeviceCredential: true });
     return "ok";
   } catch {
     return "failed";

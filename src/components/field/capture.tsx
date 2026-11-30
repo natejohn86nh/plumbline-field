@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { axesFromEllipse, defaultUncertainty, mmPerPx, pixelSpan } from "@/lib/field/integrity";
+import { formatMeasure } from "@/lib/field/numbers";
 import type { EllipseRecord, ScaleRecord, Uncertainty } from "@/lib/field/types";
 
 type ImageInfo = { url: string; width: number; height: number; bytes: ArrayBuffer | null };
@@ -207,7 +208,7 @@ export function StainCapture({ actor, existing, scale, ellipse, uncertainty, onS
             onChange={(event) => setKnownMm(Number(event.target.value))}
           />
           <p className="text-base">
-            {liveScale ? `${liveScale.toFixed(4)} mm per pixel over ${span.toFixed(0)} pixels.` : "The two brass handles have to be apart."}
+            {liveScale ? `${formatMeasure(liveScale, 4, " mm")} per pixel over ${formatMeasure(span, 0, " pixels")}.` : "The two brass handles have to be apart."}
           </p>
           <button
             type="button"
@@ -236,9 +237,9 @@ export function StainCapture({ actor, existing, scale, ellipse, uncertainty, onS
       {confirmed && metrics && (
         <div className="space-y-3">
           <p className="text-base leading-6">
-            Width {metrics.widthMm.toFixed(2)} mm, length {metrics.lengthMm.toFixed(2)} mm, W/L{" "}
-            {(metrics.widthMm / metrics.lengthMm).toFixed(3)}, α {metrics.invalid ? "invalid" : `${metrics.alphaDeg.toFixed(1)}°`}, γ{" "}
-            {metrics.gammaDeg.toFixed(1)}°.
+            Width {formatMeasure(metrics.widthMm, 2, " mm")}, length {formatMeasure(metrics.lengthMm, 2, " mm")}, W/L{" "}
+            {Number.isFinite(metrics.lengthMm) && metrics.lengthMm !== 0 ? formatMeasure(metrics.widthMm / metrics.lengthMm, 3) : "—"}, α {metrics.invalid ? "invalid" : formatMeasure(metrics.alphaDeg, 1, "°")}, γ{" "}
+            {formatMeasure(metrics.gammaDeg, 1, "°")}.
           </p>
           {metrics.invalid && (
             <p className="text-base text-oxide">Width is greater than length. That ellipse cannot be an impact angle. Drag the red handle out past the white one.</p>

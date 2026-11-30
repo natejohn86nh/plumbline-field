@@ -1,12 +1,12 @@
-# Plumbline — brief for an independent review
+# Origin Point — brief for an independent review
 
-Note, version 0.10.0-field: the notebook now has a room view, chain of custody, an on-device PDF, and an audit hash chain. The limits below still hold. It does not identify a weapon, a person, or a cause. The open image sets are still not fitted.
+Note, version 0.10.0-field: the notebook now has a room view, chain of custody, an on-device PDF, and an audit hash chain. Origin Point is a training and education tool. It is not courtroom evidence. The limits below still hold. It does not identify a weapon, a person, or a cause. The open image sets are still not fitted.
 
 Please review this as a senior bloodstain pattern analyst for a large police department crime laboratory, sitting on the validation committee. The question is whether this tool could be used on casework, even as a check. Do not be polite. Do not treat the copy as evidence that the math was validated.
 
 ## What it is
 
-Plumbline is a browser physics bench. It is not a scanner, not a photograph tool, and not a model trained on crime scenes. A person enters stain width, length, direction, and (sometimes) drop diameter. The app estimates impact angle and speed, flies the drop backward, and compares three paths: a straight string, gravity only, and gravity plus drag. A 3D view shows those paths and can play the drops. The drops are not a person and not a weapon.
+Origin Point is a browser physics bench used for training. It is not a scanner, not a photograph tool, and not a model trained on crime scenes. A person enters stain width, length, direction, and (sometimes) drop diameter. The app estimates impact angle and speed, flies the drop backward, and compares three paths: a straight string, gravity only, and gravity plus drag. A 3D view shows those paths and can play the drops. The drops are not a person and not a weapon.
 
 The author has said it is not certified casework and must not name a person, a hand, or a weapon.
 

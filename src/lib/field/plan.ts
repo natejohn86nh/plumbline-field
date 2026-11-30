@@ -31,6 +31,10 @@ export function unproject(view: PlanView, px: number, py: number): { x: number; 
   return { x: (px - frame.originX) / frame.sx, y: (frame.originY - py) / frame.sy };
 }
 
+function finitePoint(point: Vec3): boolean {
+  return Number.isFinite(point.x) && Number.isFinite(point.y) && Number.isFinite(point.z);
+}
+
 function esc(value: string): string {
   return value
     .replaceAll("&", "\u0026amp;")
@@ -68,8 +72,9 @@ export function planMarkup(input: {
     parts.push(`<line x1="${px(x0).toFixed(1)}" y1="${py(y).toFixed(1)}" x2="${px(x1).toFixed(1)}" y2="${py(y).toFixed(1)}" stroke="#34362e" stroke-width="1"/>`);
   }
   for (const stroke of input.strokes) {
-    if (stroke.pts.length < 2) continue;
-    const d = stroke.pts
+    const pts = stroke.pts.filter(finitePoint);
+    if (pts.length < 2) continue;
+    const d = pts
       .map((point, index) => {
         const p = project(input.view, point);
         return `${index === 0 ? "M" : "L"}${px(p.x).toFixed(1)} ${py(p.y).toFixed(1)}`;
@@ -77,8 +82,9 @@ export function planMarkup(input: {
       .join(" ");
     parts.push(`<path d="${d}" fill="none" stroke="${COLORS[stroke.kind]}" stroke-width="2"/>`);
   }
-  if (input.cloud.length > 1) {
-    const projected = input.cloud.map((point) => project(input.view, point));
+  const cloud = input.cloud.filter(finitePoint);
+  if (cloud.length > 1) {
+    const projected = cloud.map((point) => project(input.view, point));
     const minX = Math.min(...projected.map((p) => p.x));
     const maxX = Math.max(...projected.map((p) => p.x));
     const minY = Math.min(...projected.map((p) => p.y));
@@ -88,11 +94,12 @@ export function planMarkup(input: {
     );
   }
   for (const stain of input.stains) {
+    if (!finitePoint(stain)) continue;
     const p = project(input.view, stain);
     parts.push(`<circle cx="${px(p.x).toFixed(1)}" cy="${py(p.y).toFixed(1)}" r="7" fill="${COLORS.stain}"/>`);
     parts.push(`<text x="${(px(p.x) + 9).toFixed(1)}" y="${(py(p.y) + 4).toFixed(1)}" fill="#ece7db" font-size="12" font-family="sans-serif">${esc(stain.id)}</text>`);
   }
-  if (input.truth) {
+  if (input.truth && finitePoint(input.truth)) {
     const p = project(input.view, input.truth);
     parts.push(`<circle cx="${px(p.x).toFixed(1)}" cy="${py(p.y).toFixed(1)}" r="5" fill="none" stroke="#d4b072" stroke-width="2"/>`);
   }

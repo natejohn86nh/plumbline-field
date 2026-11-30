@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { runSameModelCheck, syntheticLaanStains } from "./bench.ts";
 import { openCase } from "./case.ts";
-import { cmToMeters, metersToCm, nearlyParallel, PARALLEL_NOTE, placementFromForm, SINGLE_NOTE } from "./numbers.ts";
+import { cmToMeters, fitReadout, metersToCm, nearlyParallel, PARALLEL_NOTE, placementFromForm, SINGLE_NOTE } from "./numbers.ts";
 import { buildCasePdf, pdfPlainText } from "./pdf.ts";
 import { planMarkup } from "./plan.ts";
 import { auditChange } from "./case.ts";
@@ -103,6 +103,9 @@ describe("numbers and guards", () => {
     assert.equal(nearlyParallel(parallelRegion.stringPaths), true);
     assert.equal(parallelRegion.note, PARALLEL_NOTE);
     assert.equal(parallelRegion.stringFit, null);
+    assert.equal(parallelRegion.cloud.length, 0);
+    assert.equal(fitReadout(parallelRegion.stringFit), "Not computed");
+    assert.equal(fitReadout({ point: { x: Number.NaN, y: 1, z: 1 } }), "Not computed");
     assert.equal(containsNaN(parallelRegion), false);
 
     const tight = stains.map((stain) => ({ ...stain, uncertainty: { widthMm: 0, lengthMm: 0, gammaDeg: 0, positionM: 0 } }));
@@ -160,7 +163,48 @@ describe("custody, pdf, and the flat drawing", () => {
     for (const stain of stains) assert.ok(text.includes(stain.id));
     assert.ok(text.includes(hash));
     assert.ok(text.includes("Measurement and documentation aid"));
+    assert.ok(text.includes("Origin Point"));
     assert.ok(text.includes("Ada"));
+    assert.equal(text.includes("NaN"), false);
+  });
+
+  it("writes the parallel-string message into the PDF and does not write NaN", () => {
+    const { stains } = syntheticLaanStains();
+    const parallel = stains.slice(0, 2).map((stain) => ({ ...stain, gammaDeg: 0, alphaDeg: 30, widthMm: 4, lengthMm: 8 }));
+    const region = regionOfOrigin(parallel, { samples: 4, seed: 2 });
+    const bytes = buildCasePdf({
+      file: {
+        id: "1",
+        kind: "casework",
+        caseNumber: "24-200",
+        agency: "Example",
+        address: "1 Main",
+        createdAt: "2026-11-16T18:00:00.000Z",
+        clockNote: "Device clock",
+        gps: null,
+        people: [{ name: "Ada", badge: "A1", role: "examiner" }],
+        stains: parallel,
+        audit: [],
+        custody: [],
+        trueOrigin: null,
+      },
+      packageSha256: "parallelhash",
+      note: region.note,
+      methods: [
+        { name: "Strings", line: fitReadout(region.stringFit) },
+        { name: "Gravity", line: fitReadout(region.gravityFit) },
+        { name: "Gravity and drag", line: fitReadout(region.dragFit) },
+      ],
+      strokes: region.stringPaths.map((pts) => ({ kind: "string" as const, pts })),
+      cloud: region.cloud,
+    });
+    const text = pdfPlainText(bytes);
+    assert.equal(region.note, PARALLEL_NOTE);
+    assert.ok(text.includes("nearly parallel"));
+    assert.ok(text.includes("don't converge"));
+    assert.ok(text.includes("Not computed"));
+    assert.ok(text.includes("Origin Point"));
+    assert.equal(text.includes("NaN"), false);
   });
 
   it("draws a flat front view with the stain and the grid", () => {

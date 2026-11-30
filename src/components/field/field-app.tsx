@@ -5,7 +5,7 @@ import { PUBLISHED, runSameModelCheck, type BenchReport } from "@/lib/field/benc
 import { regionOfOrigin, type RegionResult } from "@/lib/field/region";
 import { auditChange, blankStain, openCase, openTraining } from "@/lib/field/case";
 import { createVault, getPhoto, lockVault, putPhoto, saveCases, unlockVault, vaultExists } from "@/lib/field/vault";
-import { formatMeasure, metersToCm, parseCm, placementFromForm } from "@/lib/field/numbers";
+import { fitReadout, formatMeasure, metersToCm, PARALLEL_NOTE, parseCm, placementFromForm, SINGLE_NOTE } from "@/lib/field/numbers";
 import { buildCasePdf, jpegSize, pdfBytes } from "@/lib/field/pdf";
 import { StainCapture, type CaptureSave } from "./capture";
 import { FieldStage, type StageView, type SurfaceHit } from "./stage";
@@ -302,9 +302,9 @@ export function FieldApp() {
       packageSha256: hash,
       note: fit.note,
       methods: [
-        { name: "Strings", line: pointLine(fit.stringFit) },
-        { name: "Gravity", line: pointLine(fit.gravityFit) },
-        { name: "Gravity and drag", line: pointLine(fit.dragFit) },
+        { name: "Strings", line: fitReadout(fit.stringFit) },
+        { name: "Gravity", line: fitReadout(fit.gravityFit) },
+        { name: "Gravity and drag", line: fitReadout(fit.dragFit) },
       ],
       strokes: [
         ...fit.stringPaths.map((pts) => ({ kind: "string" as const, pts })),
@@ -314,15 +314,15 @@ export function FieldApp() {
       cloud: fit.cloud,
       photos,
     });
-    const filename = `${active.caseNumber || "case"}-plumbline.pdf`;
+    const filename = `${active.caseNumber || "case"}-origin-point.pdf`;
     const { shareFile } = await import("@/lib/field/native");
-    const shared = await shareFile("Plumbline Field report", filename, bytesToB64(pdfBytes(bytes)));
+    const shared = await shareFile("Origin Point report", filename, bytesToB64(pdfBytes(bytes)));
     if (shared) return;
     const blob = new Blob([pdfBytes(bytes)], { type: "application/pdf" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${active.caseNumber || "case"}-plumbline.pdf`;
+    link.download = `${active.caseNumber || "case"}-origin-point.pdf`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -387,9 +387,9 @@ export function FieldApp() {
     const stamped = await auditChange(active, actor, "package exported", null, { packageSha256: hash }, payload.exportedAt);
     await replace(stamped);
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const filename = `${active.caseNumber || "case"}-plumbline.json`;
+    const filename = `${active.caseNumber || "case"}-origin-point.json`;
     const { shareFile } = await import("@/lib/field/native");
-    const shared = await shareFile("Plumbline Field package", filename, bytesToB64(new TextEncoder().encode(JSON.stringify(payload))));
+    const shared = await shareFile("Origin Point package", filename, bytesToB64(new TextEncoder().encode(JSON.stringify(payload))));
     if (shared) return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -435,8 +435,8 @@ export function FieldApp() {
     <div className="min-h-screen bg-bg text-fg">
       <header className="border-b border-line px-4 py-3">
         <p className="text-xs tracking-widest text-brass uppercase">Field notebook</p>
-        <h1 className="font-serif text-3xl font-semibold tracking-tight">Plumbline Field</h1>
-        <p className="mt-1 text-sm leading-5 text-muted">Measurement and documentation aid. Conclusions about pattern cause require a qualified analyst.</p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">Origin Point</h1>
+        <p className="mt-1 text-sm leading-5 text-muted">Training notebook for area of origin. Not courtroom evidence. Conclusions about pattern cause require a qualified analyst.</p>
       </header>
       <main className={"mx-auto max-w-3xl px-4 pt-4 " + (moreOpen ? "pb-48" : "pb-28")}>
         {!booted && <p className="text-base">Opening the notebook…</p>}
@@ -709,7 +709,7 @@ function Desk({
         <p className="text-sm text-muted">{file.clockNote}</p>
         {file.gps && (
           <p className="text-sm text-muted">
-            Location {file.gps.lat.toFixed(5)}, {file.gps.lon.toFixed(5)} ± {Math.round(file.gps.accuracy)} m
+            Location {formatMeasure(file.gps.lat, 5)}, {formatMeasure(file.gps.lon, 5)} ± {formatMeasure(file.gps.accuracy, 0, " m")}
           </p>
         )}
       </div>
@@ -735,10 +735,10 @@ function Desk({
           <li key={item.id} className="rounded-lg border border-line p-3">
             <p className="text-base">
               {item.id} · {item.surface}
-              {item.widthMm != null ? ` · ${item.widthMm.toFixed(1)} × ${item.lengthMm?.toFixed(1)} mm` : " · not measured"}
+              {item.widthMm != null && Number.isFinite(item.widthMm) ? ` · ${formatMeasure(item.widthMm, 1)} × ${formatMeasure(item.lengthMm, 1)} mm` : " · not measured"}
             </p>
             <p className="text-sm text-muted">
-              {item.alphaDeg != null && !item.invalid ? `α ${item.alphaDeg.toFixed(1)}°` : "No angle"} · {item.positionConfirmed ? "position confirmed" : "position open"}
+              {item.alphaDeg != null && !item.invalid && Number.isFinite(item.alphaDeg) ? `α ${formatMeasure(item.alphaDeg, 1, "°")}` : "No angle"} · {item.positionConfirmed ? "position confirmed" : "position open"}
               {item.label ? ` · ${item.label} by ${item.labeledBy}` : ""}
             </p>
             <div className="mt-2 flex gap-2">
@@ -910,10 +910,6 @@ function cmText(meters: number): string {
   return Number.isFinite(meters) ? String(metersToCm(meters)) : "";
 }
 
-function pointLine(fit: { point: { x: number; y: number; z: number } } | null): string {
-  if (!fit) return "Not computed";
-  return `${formatMeasure(fit.point.x * 100, 0)} cm across, ${formatMeasure(fit.point.y * 100, 0)} cm out, ${formatMeasure(fit.point.z * 100, 0)} cm high`;
-}
 
 function Origin({
   file,
@@ -936,7 +932,9 @@ function Origin({
     <div className="space-y-3">
       <h2 className="font-serif text-2xl">Region, not a point</h2>
       <p className="text-sm leading-6 text-muted">{region.note}</p>
-      <p className="text-sm leading-6">Straight strings tend to sit high. {region.stringHigherCm == null ? "A curved comparison appears only when every used stain has a measured diameter." : `On this fit the string result is ${formatMeasure(region.stringHigherCm, 1, " cm")} ${region.stringHigherCm >= 0 ? "higher" : "lower"} than the curved fit.`}</p>
+      {region.note !== PARALLEL_NOTE && region.note !== SINGLE_NOTE && (
+        <p className="text-sm leading-6">Straight strings tend to sit high. {region.stringHigherCm == null ? "A curved comparison appears only when every used stain has a measured diameter." : `On this fit the string result is ${formatMeasure(region.stringHigherCm, 1, " cm")} ${region.stringHigherCm >= 0 ? "higher" : "lower"} than the curved fit.`}</p>
+      )}
       <dl className="grid grid-cols-1 gap-2 text-base">
         <Point name="Strings" fit={region.stringFit} />
         <Point name="Gravity" fit={region.gravityFit} />
@@ -988,7 +986,7 @@ function Point({ name, fit }: { name: string; fit: RegionResult["stringFit"] }) 
   return (
     <div className="rounded-lg border border-line px-3 py-2">
       <dt className="text-sm text-muted">{name}</dt>
-      <dd>{fit ? pointLine(fit) : "Not computed"}</dd>
+      <dd>{fitReadout(fit)}</dd>
     </div>
   );
 }
@@ -1105,7 +1103,7 @@ function Privacy() {
   return (
     <article className="space-y-3">
       <h2 className="font-serif text-2xl">Privacy</h2>
-      <p className="text-base leading-7">Plumbline Field keeps the case on this device. Photographs, measurements, the audit log, and custody entries are not sent to a server. Nothing leaves the device unless you export a package or a PDF yourself, or you use the share sheet on a phone.</p>
+      <p className="text-base leading-7">Origin Point keeps the case on this device. Photographs, measurements, the audit log, and custody entries are not sent to a server. Nothing leaves the device unless you export a package or a PDF yourself, or you use the share sheet on a phone.</p>
       <p className="text-base leading-7">On the installed app the passphrase is kept in the iOS Keychain or the Android Keystore, and only to unlock the notebook. The copy kept on the phone is encrypted. It is not readable case text. This browser cannot use the Secure Enclave, so the passphrase stays in the session instead.</p>
       <p className="text-base leading-7">Location is stored only if you tap Attach location. Face ID or Touch ID, on the installed app, only unlocks the notebook. Neither one identifies a person in a case.</p>
       <p className="text-base leading-7">There is no account, no analytics, and no third-party cloud. A department that wants a copy asks the examiner to export one.</p>
@@ -1117,7 +1115,7 @@ function Limits() {
   return (
     <article className="space-y-4">
       <h2 className="font-serif text-2xl">What this notebook will not say</h2>
-      <p className="text-base leading-7">It does not identify a weapon, a suspect, a hand, or any trait of an attacker. It does not decide why a pattern exists. A label such as impact or cast-off is stored only when the examiner enters it, with that examiner’s name.</p>
+      <p className="text-base leading-7">Origin Point is a training and education notebook. It is not courtroom evidence. It does not identify a weapon, a suspect, a hand, or any trait of an attacker. It does not decide why a pattern exists. A label such as impact or cast-off is stored only when the examiner enters it, with that examiner’s name.</p>
       <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
         {ASSUMPTIONS.map((item) => (
           <li key={item}>{item}</li>
@@ -1146,11 +1144,11 @@ function Check({ report, onRun }: { report: BenchReport | null; onRun: () => voi
       </button>
       {report && (
         <dl className="space-y-1 text-base">
-          <div>Reference drop: Weber {report.reference.we.toFixed(0)}, Reynolds {report.reference.re.toFixed(0)}.</div>
-          <div>Time-reversal miss {report.reversalMm.toFixed(2)} mm.</div>
-          <div>String miss {report.stringMissCm?.toFixed(1)} cm, height {report.stringHeightCm?.toFixed(1)} cm.</div>
-          <div>Gravity miss {report.gravityMissCm?.toFixed(1)} cm.</div>
-          <div>Drag miss {report.dragMissCm?.toFixed(1)} cm, height {report.dragHeightCm?.toFixed(1)} cm.</div>
+          <div>Reference drop: Weber {formatMeasure(report.reference.we, 0)}, Reynolds {formatMeasure(report.reference.re, 0)}.</div>
+          <div>Time-reversal miss {formatMeasure(report.reversalMm, 2, " mm")}.</div>
+          <div>String miss {formatMeasure(report.stringMissCm, 1, " cm")}, height {formatMeasure(report.stringHeightCm, 1, " cm")}.</div>
+          <div>Gravity miss {formatMeasure(report.gravityMissCm, 1, " cm")}.</div>
+          <div>Drag miss {formatMeasure(report.dragMissCm, 1, " cm")}, height {formatMeasure(report.dragHeightCm, 1, " cm")}.</div>
         </dl>
       )}
     </article>

@@ -11,8 +11,8 @@ export function buildReport(input: {
 }): string {
   const { rec, trueOrigin } = input;
   const lines: string[] = [
-    "PLUMBLINE — bloodstain physics note",
-    "Not a forensic report. Not for court. Not an identification.",
+    "ORIGIN POINT — bloodstain physics note",
+    "Training and education. Not a forensic report. Not for court. Not an identification.",
     "",
     input.title,
     input.note,
@@ -72,6 +72,6 @@ export function buildReport(input: {
 }
 
 function point(p: Vec3 | null | undefined): string {
-  if (!p) return "not fit";
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)) return "not fit";
   return `(x ${p.x.toFixed(2)} m, ${p.y.toFixed(2)} m from the wall, height ${p.z.toFixed(2)} m)`;
 }
