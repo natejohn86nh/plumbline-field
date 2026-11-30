@@ -1,26 +1,56 @@
-# Origin Point
+# Plumbline: Origin Point
 
-**Version 0.10.0-field.** Origin Point is a training and education notebook for learning how bloodstain measurements become an estimated area of origin. It is not courtroom evidence, and it is not offered as an expert opinion.
+A training notebook that turns bloodstain measurements into an estimated area of origin.
 
-| | |
-| --- | --- |
-| What it is | A training notebook for measuring and documenting bloodstains, and for estimating a region of origin |
-| What it is not | Not courtroom evidence, not a weapon identifier, not a person identifier, and not a decision about why a pattern exists |
-| Bundle id | `com.orbitalforge.plumblinefield` |
-| Sample report | [docs/plumbline-sample.pdf](docs/plumbline-sample.pdf) |
-| Room | [screenshots/origin-3d.png](screenshots/origin-3d.png) |
-| Flat drawing | [screenshots/origin-2d.png](screenshots/origin-2d.png) |
-| Phone width | [screenshots/origin-3d-mobile.png](screenshots/origin-3d-mobile.png) |
-| Custody | [screenshots/custody.png](screenshots/custody.png) |
-| Review packet | [docs/review-brief.md](docs/review-brief.md) |
+Plumbline is the brand. Origin Point is this tool. The full name is Plumbline: Origin Point, because a forensic firm already uses the plain name Origin Point. Version 0.10.0-field.
 
-Run it from this folder with `npm install`, then `npm run dev`. Create a passphrase on the first screen. Cases stay in that browser, encrypted. Open **training sandbox**, then **Origin**, to see the room. Training cannot be exported. A real case can download a PDF and a data package from **More → Export**. The PDF repeats the same limit as the notebook: a record of measurements, not a finding for court.
+## What it does
 
-If the browser or the phone WebView cannot start WebGL, or the graphics context is lost, the same measurements are drawn as a flat plan and elevation, with a short notice. A tap on a wall, the floor, or the ceiling sets a stain position.
+An examiner photographs a stain with a scale, fits an ellipse, and enters a tape position or taps the wall. The notebook estimates an impact angle, strings the stain back into the room, and, when a drop diameter was measured, also draws gravity and gravity-plus-drag paths. The shaded volume is the central 95% of refits under the uncertainties that were entered. It is a region, not a single point. A 3D room shows the stains, the strings, and that region. If WebGL is missing or the context is lost, the same measurements are a flat plan and elevation, with a short notice. A tap on a wall, the floor, or the ceiling places a stain.
 
-The same-model check (More → Check) throws stains with this app’s own equations from the published 63.7 cm height. A tight drag miss there is a consistency check. It is not the Laan laboratory residual, and the open image sets have not been fitted.
+Cases stay on the device, encrypted with a passphrase. Training cases cannot be exported. A real case can download a PDF and a data package. Every change is on a hash chain.
 
-This copy runs in the browser. It is not an Xcode project, and it cannot use ARKit, LiDAR, Face ID, or the Secure Enclave. Positions are tape measurements or a tap on the wall model. The passphrase encrypts the notebook in the browser. The export is hashed, not signed with an agency certificate.
+## Training, not courtroom evidence
+
+Plumbline: Origin Point is a training and education tool. It is not courtroom evidence and it is not an expert opinion. It does not identify a weapon, a person, or the cause of a pattern. A pattern label is stored only when the examiner types one. The same-model check reruns stains thrown by this app’s own equations. A tight miss there is a consistency check, not a laboratory error rate. The limits are spelled out in the app under More → Limits, and in [docs/review-brief.md](docs/review-brief.md).
+
+## Tech stack
+
+- React, TypeScript, and Vite, with Tailwind CSS
+- Three.js for the room, and an SVG plan and elevation when WebGL is unavailable
+- Capacitor for the iOS and Android shell
+- Web Crypto for the encrypted notebook, an on-device PDF, and a hash-chained audit log
+
+The package name is `plumbline-field`. The bundle id is `com.orbitalforge.plumblinefield`. Neither one is the name on the screen.
+
+## How to run
+
+```bash
+npm install
+npm run dev
+```
+
+Create a passphrase on the first screen. Open **training sandbox**, then **Origin**, to see the room. `npm test` runs the measurement, custody, PDF, and parallel-string checks. `npm run build` writes the mobile bundle.
+
+## Screenshots
+
+The room, with stains, strings, and the estimated area of origin:
+
+![Room](screenshots/origin-3d.png)
+
+The same measurements as a flat drawing when WebGL is unavailable:
+
+![Flat drawing](screenshots/origin-2d.png)
+
+The room at phone width:
+
+![Phone width](screenshots/origin-3d-mobile.png)
+
+Chain of custody:
+
+![Custody](screenshots/custody.png)
+
+A sample PDF is in [docs/plumbline-sample.pdf](docs/plumbline-sample.pdf).
 
 ## What this notebook will not claim
 

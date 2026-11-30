@@ -2,7 +2,7 @@
 
 ## 0.10.0-field
 
-- The name an examiner sees is Origin Point. The repository, the package name, and the bundle id are unchanged.
+- The name an examiner sees is Plumbline: Origin Point. Plumbline is the brand. Origin Point is this tool. The launcher label can read Plumbline. The repository, the package name, and the bundle id are unchanged.
 - The room view sizes the canvas before creating WebGL, keeps that context when the flat drawing is open, and switches to the flat drawing with a short notice if WebGL is missing or the context is lost.
 - Parallel strings say they do not converge. The notebook and the PDF do not print NaN.
 
