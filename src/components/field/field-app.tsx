@@ -316,7 +316,7 @@ export function FieldApp() {
     });
     const filename = `${active.caseNumber || "case"}-origin-point.pdf`;
     const { shareFile } = await import("@/lib/field/native");
-    const shared = await shareFile("Origin Point report", filename, bytesToB64(pdfBytes(bytes)));
+    const shared = await shareFile("Plumbline: Origin Point report", filename, bytesToB64(pdfBytes(bytes)));
     if (shared) return;
     const blob = new Blob([pdfBytes(bytes)], { type: "application/pdf" });
     const url = URL.createObjectURL(blob);
@@ -389,7 +389,7 @@ export function FieldApp() {
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const filename = `${active.caseNumber || "case"}-origin-point.json`;
     const { shareFile } = await import("@/lib/field/native");
-    const shared = await shareFile("Origin Point package", filename, bytesToB64(new TextEncoder().encode(JSON.stringify(payload))));
+    const shared = await shareFile("Plumbline: Origin Point package", filename, bytesToB64(new TextEncoder().encode(JSON.stringify(payload))));
     if (shared) return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -435,7 +435,7 @@ export function FieldApp() {
     <div className="min-h-screen bg-bg text-fg">
       <header className="border-b border-line px-4 py-3">
         <p className="text-xs tracking-widest text-brass uppercase">Field notebook</p>
-        <h1 className="font-serif text-3xl font-semibold tracking-tight">Origin Point</h1>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">Plumbline: Origin Point</h1>
         <p className="mt-1 text-sm leading-5 text-muted">Training notebook for area of origin. Not courtroom evidence. Conclusions about pattern cause require a qualified analyst.</p>
       </header>
       <main className={"mx-auto max-w-3xl px-4 pt-4 " + (moreOpen ? "pb-48" : "pb-28")}>
@@ -1103,7 +1103,7 @@ function Privacy() {
   return (
     <article className="space-y-3">
       <h2 className="font-serif text-2xl">Privacy</h2>
-      <p className="text-base leading-7">Origin Point keeps the case on this device. Photographs, measurements, the audit log, and custody entries are not sent to a server. Nothing leaves the device unless you export a package or a PDF yourself, or you use the share sheet on a phone.</p>
+      <p className="text-base leading-7">Plumbline: Origin Point keeps the case on this device. Photographs, measurements, the audit log, and custody entries are not sent to a server. Nothing leaves the device unless you export a package or a PDF yourself, or you use the share sheet on a phone.</p>
       <p className="text-base leading-7">On the installed app the passphrase is kept in the iOS Keychain or the Android Keystore, and only to unlock the notebook. The copy kept on the phone is encrypted. It is not readable case text. This browser cannot use the Secure Enclave, so the passphrase stays in the session instead.</p>
       <p className="text-base leading-7">Location is stored only if you tap Attach location. Face ID or Touch ID, on the installed app, only unlocks the notebook. Neither one identifies a person in a case.</p>
       <p className="text-base leading-7">There is no account, no analytics, and no third-party cloud. A department that wants a copy asks the examiner to export one.</p>
@@ -1115,7 +1115,7 @@ function Limits() {
   return (
     <article className="space-y-4">
       <h2 className="font-serif text-2xl">What this notebook will not say</h2>
-      <p className="text-base leading-7">Origin Point is a training and education notebook. It is not courtroom evidence. It does not identify a weapon, a suspect, a hand, or any trait of an attacker. It does not decide why a pattern exists. A label such as impact or cast-off is stored only when the examiner enters it, with that examiner’s name.</p>
+      <p className="text-base leading-7">Plumbline: Origin Point is a training and education notebook. It is not courtroom evidence. It does not identify a weapon, a suspect, a hand, or any trait of an attacker. It does not decide why a pattern exists. A label such as impact or cast-off is stored only when the examiner enters it, with that examiner’s name.</p>
       <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
         {ASSUMPTIONS.map((item) => (
           <li key={item}>{item}</li>

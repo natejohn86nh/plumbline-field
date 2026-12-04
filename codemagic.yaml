@@ -31,7 +31,7 @@ workflows:
           with open(path, "rb") as handle:
               data = plistlib.load(handle)
           data["CFBundleIdentifier"] = "com.orbitalforge.plumblinefield"
-          data["NSCameraUsageDescription"] = "Origin Point uses the camera to photograph a stain with a scale."
+          data["NSCameraUsageDescription"] = "Plumbline: Origin Point uses the camera to photograph a stain with a scale."
           data["NSLocationWhenInUseUsageDescription"] = "Location is attached only when you tap Attach location."
           data["NSFaceIDUsageDescription"] = "Face ID unlocks the notebook on this device."
           with open(path, "wb") as handle:
@@ -85,7 +85,7 @@ workflows:
           with open(path, "rb") as handle:
               data = plistlib.load(handle)
           data["CFBundleIdentifier"] = "com.orbitalforge.plumblinefield"
-          data["NSCameraUsageDescription"] = "Origin Point uses the camera to photograph a stain with a scale."
+          data["NSCameraUsageDescription"] = "Plumbline: Origin Point uses the camera to photograph a stain with a scale."
           data["NSLocationWhenInUseUsageDescription"] = "Location is attached only when you tap Attach location."
           data["NSFaceIDUsageDescription"] = "Face ID unlocks the notebook on this device."
           with open(path, "wb") as handle:

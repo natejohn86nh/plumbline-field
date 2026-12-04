@@ -2,7 +2,7 @@
   "name": "plumbline-field",
   "private": true,
   "version": "0.10.0",
-  "description": "Origin Point 0.10.0-field. Training notebook for bloodstain area of origin. Not courtroom evidence.",
+  "description": "Plumbline: Origin Point 0.10.0-field. Training notebook for bloodstain area of origin. Not courtroom evidence.",
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.mobile.config.ts --host 127.0.0.1 --port 5173",

@@ -11,7 +11,7 @@ export function buildReport(input: {
 }): string {
   const { rec, trueOrigin } = input;
   const lines: string[] = [
-    "ORIGIN POINT — bloodstain physics note",
+    "Plumbline: Origin Point — bloodstain physics note",
     "Training and education. Not a forensic report. Not for court. Not an identification.",
     "",
     input.title,

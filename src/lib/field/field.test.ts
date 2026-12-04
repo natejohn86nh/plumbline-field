@@ -163,7 +163,7 @@ describe("custody, pdf, and the flat drawing", () => {
     for (const stain of stains) assert.ok(text.includes(stain.id));
     assert.ok(text.includes(hash));
     assert.ok(text.includes("Measurement and documentation aid"));
-    assert.ok(text.includes("Origin Point"));
+    assert.ok(text.includes("Plumbline: Origin Point"));
     assert.ok(text.includes("Ada"));
     assert.equal(text.includes("NaN"), false);
   });
@@ -203,7 +203,7 @@ describe("custody, pdf, and the flat drawing", () => {
     assert.ok(text.includes("nearly parallel"));
     assert.ok(text.includes("don't converge"));
     assert.ok(text.includes("Not computed"));
-    assert.ok(text.includes("Origin Point"));
+    assert.ok(text.includes("Plumbline: Origin Point"));
     assert.equal(text.includes("NaN"), false);
   });
 

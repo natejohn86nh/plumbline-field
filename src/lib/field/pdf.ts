@@ -119,7 +119,7 @@ export function jpegSize(bytes: Uint8Array): { width: number; height: number } |
 type BuiltPage = { ops: string[]; photo: PdfPhoto | null };
 
 export function buildCasePdf(input: PdfReportInput): Uint8Array {
-  const footer = `Origin Point. Measurement and documentation aid. Not courtroom evidence.  ${APP_VERSION}  ${input.packageSha256}`;
+  const footer = `Plumbline: Origin Point. Measurement and documentation aid. Not courtroom evidence.  ${APP_VERSION}  ${input.packageSha256}`;
   const file = input.file;
   const examiner = file.people.find((person) => person.role === "examiner");
   const cover = [
@@ -134,7 +134,7 @@ export function buildCasePdf(input: PdfReportInput): Uint8Array {
     `Generated ${new Date().toISOString()}`,
     "This report records measurements. It states no cause, no weapon, and no person.",
   ];
-  const pages: BuiltPage[] = [{ ops: textPage("Origin Point", cover.flatMap((line) => wrap(line)), footer), photo: null }];
+  const pages: BuiltPage[] = [{ ops: textPage("Plumbline: Origin Point", cover.flatMap((line) => wrap(line)), footer), photo: null }];
   for (const stain of file.stains) {
     const photo = input.photos?.find((item) => item.stainId === stain.id) ?? null;
     const body = [
